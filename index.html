@@ -89,6 +89,31 @@
   .dtab th { color:var(--accent); background:#0d1629; }
   .res { margin:18px 0; }
   .links a { color:var(--accent); }
+
+  .tabs { display:flex; gap:6px; border-bottom:1px solid var(--line); margin:18px 0 18px; flex-wrap:wrap; }
+  .tabs button { background:none; border:0; color:var(--muted); font-weight:800; font-size:14.5px; padding:10px 14px; cursor:pointer; border-bottom:3px solid transparent; font-family:inherit; }
+  .tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi .v { font-size:28px; font-weight:800; color:var(--accent); } .kpi .l { color:var(--muted); font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} }
+  svg text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .legend { display:flex; gap:14px; font-size:12.5px; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .tbl { width:100%; border-collapse:collapse; font-size:14px; }
+  .tbl th,.tbl td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  .tbl th { background:#0d1629; color:var(--accent); } .tbl tr:nth-child(even) td { background:#0d1629; }
+  .tbl td a { color:var(--accent); font-weight:700; }
+  .pill { display:inline-block; font-size:12px; font-weight:800; padding:2px 8px; border-radius:99px; }
+  .pill.ok { background:#14532d; color:#bbf7d0; } .pill.md { background:#5a3a07; color:#fde68a; } .pill.hi { background:#7f1d1d; color:#fecaca; }
+  .note { border-left:3px solid var(--accent); background:var(--card); padding:10px 13px; border-radius:0 9px 9px 0; font-size:14.5px; margin-top:12px; } .note b { color:var(--accent); }
+  .ready { border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 18px; background:var(--card); }
+  .ready.no { border-color:#ef4444; } .ready.casi { border-color:var(--accent); } .ready.si { border-color:var(--ok); }
+  .ready .rb { font-size:12px; font-weight:800; letter-spacing:.6px; padding:3px 10px; border-radius:999px; display:inline-block; margin-bottom:8px; }
+  .ready.no .rb { background:#5b1b1b; color:#fecaca; } .ready.casi .rb { background:#5a3a07; color:#fde68a; } .ready.si .rb { background:#14532d; color:#bbf7d0; }
+  .ready h3 { margin:0; font-size:18px; } .ready p { margin:6px 0 0; color:var(--muted); font-size:13.5px; }
+  .mods { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
 </style>
 </head>
 <body>
@@ -105,12 +130,40 @@
   </section>
   <section id="app" class="hidden">
     <div class="row" style="align-items:flex-start">
-      <div><h1>Hola, <span>Jair</span></h1><p class="sub" style="margin:0">Tu camino hacia AWS Certified AI Business Strategist (AIB-C01). Ya pasaste AIF-C01: el dominio 1 lo tienes casi listo.</p></div>
+      <div><h1>Hola, <span>Jair</span></h1><p class="sub" style="margin:0">Tu camino hacia AWS Certified AI Business Strategist (AIB-C01). Ya pasaste AIF-C01.</p></div>
       <span class="sp"></span><button class="btn sec" type="button" id="logout">Cerrar sesión</button>
     </div>
-    <div class="next" id="next" role="region" aria-label="Tu siguiente paso" style="margin-top:18px"></div>
-    <div class="res" id="res"></div>
-    <div class="mods" id="mods"></div>
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" id="t-progreso" aria-controls="p-progreso" aria-selected="true">Mi progreso</button>
+      <button role="tab" id="t-examenes" aria-controls="p-examenes" aria-selected="false" tabindex="-1">Mis exámenes</button>
+      <button role="tab" id="t-errores" aria-controls="p-errores" aria-selected="false" tabindex="-1">Mis errores</button>
+      <button role="tab" id="t-material" aria-controls="p-material" aria-selected="false" tabindex="-1">Material</button>
+    </div>
+    <section role="tabpanel" id="p-progreso" aria-labelledby="t-progreso">
+      <div id="listo"></div>
+      <div class="kpis" id="kpis"></div>
+      <h2>Calificación por intento</h2>
+      <div class="card"><div id="ch-line"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Tu calificación</span><span><i style="background:var(--ok)"></i>Mínimo seguro: 80% (aprobar es 70%)</span></div></div>
+      <div class="grid2">
+        <div><h2>Por dominio</h2><div class="card"><div id="ch-dom"></div><div class="legend" id="lg-dom"></div></div></div>
+        <div><h2>Segundos promedio por pregunta</h2><div class="card"><div id="ch-time"></div><div class="legend" id="lg-time"></div></div></div>
+      </div>
+      <div class="note" id="lectura"></div>
+    </section>
+    <section role="tabpanel" id="p-examenes" aria-labelledby="t-examenes" class="hidden">
+      <p class="sub">Cada intento con su calificación. La revisión muestra tus respuestas: la correcta en verde, la tuya en rojo y la explicación.</p>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="tbl" id="tbl"></table></div>
+      <h2>Detalle por dominio</h2>
+      <div class="card" id="blocks"></div>
+    </section>
+    <section role="tabpanel" id="p-errores" aria-labelledby="t-errores" class="hidden">
+      <p class="sub">Tus errores del diagnóstico y de la Guía 1, con la respuesta correcta y la regla para recordarla.</p>
+      <div id="errs"></div>
+    </section>
+    <section role="tabpanel" id="p-material" aria-labelledby="t-material" class="hidden">
+      <div class="next" id="next" role="region" aria-label="Tu siguiente paso" style="margin-top:18px"></div>
+        <div class="mods" id="mods"></div>
     <h2 style="margin-top:26px">Datos del examen</h2>
     <div class="card">
       <table class="dtab">
@@ -138,17 +191,20 @@
         <div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn" type="submit">Guardar</button></div>
       </form>
     </details>
+
+    </section>
   </section>
 <p class="sub" style="margin-top:28px;font-size:12.5px">Tus avances y resultados se guardan automáticamente en el servidor.</p>
 <p class="sub" id="estado-sync" style="font-size:12.5px;margin-top:6px"></p>
 <p class="sub" style="font-size:12.5px;margin-top:4px"><button type="button" class="btn sec" id="btn-enviar" style="padding:6px 12px;font-size:13px">Enviar mi avance ahora</button> <span id="envio-info"></span></p>
-<div class="vh-wrap"><button type="button" class="vh-btn" id="vh-btn" title="Ver historial de versiones" aria-haspopup="dialog">v1.0.1 — build 2026-11-19</button></div>
+<div class="vh-wrap"><button type="button" class="vh-btn" id="vh-btn" title="Ver historial de versiones" aria-haspopup="dialog">v1.1.0 — build 2026-12-21</button></div>
 </main>
 <div class="vh-backdrop" id="vh-modal" role="dialog" aria-modal="true" aria-labelledby="vh-title">
   <div class="vh-modal">
-    <div class="vh-head"><div><h3 id="vh-title">Historial de versiones</h3><p>Versión actual 1.0.1 — 2026-11-19</p></div><button type="button" class="vh-x" data-vh-close aria-label="Cerrar">&times;</button></div>
+    <div class="vh-head"><div><h3 id="vh-title">Historial de versiones</h3><p>Versión actual 1.1.0 — 2026-12-21</p></div><button type="button" class="vh-x" data-vh-close aria-label="Cerrar">&times;</button></div>
     <div class="vh-body">
-<div class="vh-ver"><div class="vh-top"><span class="vh-pill cur">v1.0.1</span><span class="vh-date">19 nov 2026 · 23:38</span><span class="vh-now">actual</span></div><ul><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ícono del sitio (favicon) en todas las páginas: círculo naranja con "AIB", para distinguir la pestaña del curso de AIF-C01.</span></li></ul></div>
+<div class="vh-ver"><div class="vh-top"><span class="vh-pill cur">v1.1.0</span><span class="vh-date">21 dic 2026 · 12:56</span><span class="vh-now">actual</span></div><ul><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Inicio con pestañas, como el de AIF-C01: <b>Mi progreso</b> (calificación por intento, barras por dominio, segundos por pregunta y lectura honesta), <b>Mis exámenes</b>, <b>Mis errores</b> (con la respuesta correcta y el porqué) y <b>Material</b>.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Las gráficas se arman solas con tus resultados guardados: cada práctica y simulacro nuevo se agrega al terminarlo.</span></li></ul></div>
+<div class="vh-ver"><div class="vh-top"><span class="vh-pill">v1.0.1</span><span class="vh-date">19 nov 2026 · 23:38</span></div><ul><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ícono del sitio (favicon) en todas las páginas: círculo naranja con "AIB", para distinguir la pestaña del curso de AIF-C01.</span></li></ul></div>
 <div class="vh-ver"><div class="vh-top"><span class="vh-pill">v1.0.0</span><span class="vh-date">19 nov 2026 · 14:45</span></div><ul><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sitio nuevo para <b>AWS Certified AI Business Strategist (AIB-C01)</b>, con la misma estrategia que funcionó en AIF-C01: diagnóstico, guía paso a paso, hoja de contrastes y, después, prácticas con tus errores y simulacros.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Paso 0 · Diagnóstico:</b> 20 preguntas originales, 5 por dominio, en el estilo del examen (escenarios de negocio, opción y respuesta múltiple), con calificación y revisión con explicaciones.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Paso 1 · Guía 1:</b> 10 temas de los 4 dominios en formato paso a paso: tipo de solución, datos, IA generativa con mirada de negocio, shadow AI, priorizar casos de uso, construir/comprar/asociarse, KPIs, línea base y ROI, IA responsable, gobernanza y riesgo, y madurez, cambio y escalar.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Hoja de contrastes AIB-C01:</b> cómo pensar las preguntas de negocio, más 9 tablas con las decisiones que más se confunden.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Guardado automático en el servidor (usuario <code>jairaib</code>), indicador de conexión, botón "Enviar mi avance ahora", respaldo y cambio de contraseña.</span></li><li><svg class="vh-chk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10l3.5 3.5L15 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Contenido basado en la guía oficial del examen, el modelo de madurez de AWS, el AWS CAF y la postura de AWS sobre shadow AI. El simulador que compartió un compañero se usó solo como lista de temas; no se copió.</span></li></ul></div>
     </div>
     <div class="vh-foot"><button type="button" class="vh-close" id="vh-close" data-vh-close>Cerrar</button></div>
@@ -158,6 +214,102 @@
 const DEFAULT_HASH = "ee46c20a47f85e29a3462c7ffa4e8e1239c45a4052f5992a96fd64d81f6a64e0";
 const DATA_KEYS = ["jaib-diagnostico","jaib-guia1","jaib-scores","jaib-pass-hash"];
 const DN = {D1:"Fundamentos y alfabetización en IA",D2:"Estrategia y valor de negocio",D3:"Gobernanza e IA responsable",D4:"Preparación, liderazgo y transformación"};
+
+const DATA = {"Q":[{"d":"D1","s":"Un centro de atención quiere que sus agentes dejen de leer transcripciones largas de llamadas de queja. Quiere un res..."},{"d":"D1","s":"Un proceso de aprobación de reembolsos sigue reglas fijas y documentadas: si el monto es menor a 500 pesos y el clien..."},{"d":"D1","s":"Un asistente interno de una aseguradora contesta con datos de pólizas que ya no están vigentes. Se necesitan respuest..."},{"d":"D1","s":"Varios equipos usan por su cuenta chatbots públicos con datos de clientes. La dirección quiere reducir el riesgo sin ..."},{"d":"D1","s":"¿Qué DOS características distinguen a un agente de IA de un chatbot de preguntas y respuestas?"},{"d":"D2","s":"Una empresa quiere demostrar en seis meses cuánto le ahorró un asistente de IA para su mesa de ayuda. ¿Qué debe hacer..."},{"d":"D2","s":"Una empresa necesita una solución de IA para clasificar facturas en tres meses. Ya existe en AWS Marketplace un produ..."},{"d":"D2","s":"Un piloto de IA lleva nueve meses. No cumplió sus metas, el costo creció y ya no está alineado con la estrategia porq..."},{"d":"D2","s":"Una empresa arma el caso de negocio de un asistente de IA para su área de ventas. ¿Qué DOS beneficios son intangibles?"},{"d":"D2","s":"Un director de finanzas pide controlar el gasto de un chatbot en Amazon Bedrock que tiene uso variable. ¿Cuál es el p..."},{"d":"D3","s":"Un banco quiere usar IA para aprobar créditos. El área comercial pide máxima precisión aunque el modelo no se pueda e..."},{"d":"D3","s":"¿En qué momento de un proyecto de IA se deben integrar las prácticas de IA responsable?"},{"d":"D3","s":"Una empresa va a crear su comité de gobierno de IA. ¿Qué composición es la más adecuada?"},{"d":"D3","s":"Un asistente de IA para pacientes a veces inventa datos sobre medicamentos. ¿Qué salvaguarda es la más adecuada?"},{"d":"D3","s":"Una empresa clasifica sus casos de uso de IA por riesgo para decidir cuánta gobernanza aplica a cada uno. ¿Qué DOS ca..."},{"d":"D4","s":"Una empresa con muchos pilotos de IA y ninguno en producción quiere saber dónde está y qué sigue. ¿Qué herramienta le..."},{"d":"D4","s":"Los empleados de operaciones temen que la IA elimine sus puestos y están frenando la adopción. ¿Qué intervención de l..."},{"d":"D4","s":"Un piloto de IA funcionó bien en una sucursal y la empresa quiere llevarlo a 200 sucursales. ¿Cuál es el enfoque más ..."},{"d":"D4","s":"Una empresa quiere un modelo de churn, pero los datos de clientes viven en cinco sistemas que no se comunican y cada ..."},{"d":"D4","s":"¿Qué DOS acciones aceleran la alfabetización en IA en toda la empresa?"}],"KEY":{"1":"B","2":"D","3":"C","4":"D","5":"BD","6":"B","7":"D","8":"B","9":"BE","10":"D","11":"C","12":"D","13":"A","14":"D","15":"AD","16":"C","17":"C","18":"C","19":"A","20":"BC"},"EXP":{"1":"Resumir texto libre es una tarea típica de IA generativa y se resuelve con un modelo ya existente, sin construir nada. Recomendaciones, visión y regresión resuelven otros problemas.","2":"Si las reglas son claras, estables y se pueden escribir, la automatización con reglas es más barata, explicable y predecible. La IA tiene sentido cuando el patrón es difícil de escribir como reglas.","3":"RAG agrega los documentos vigentes en el momento de la consulta, sin reentrenar. Entrenar desde cero o con fine-tuning repetido cuesta mucho más, y un modelo más grande no conoce tus documentos.","4":"Prohibir empuja a la gente a usar herramientas a escondidas (shadow AI). AWS recomienda dar herramientas aprobadas y clasificar con claridad cuáles se pueden usar.","5":"Un agente planea, actúa con autonomía y usa herramientas (APIs, bases de datos, otros agentes). Un chatbot solo conversa y responde.","6":"Sin una línea base no hay contra qué comparar. Las métricas de antes del lanzamiento son las que permiten calcular el ROI después.","7":"Con poco tiempo, sin capacidades internas y con una solución probada disponible, comprar o asociarse es lo sensato. Construir conviene cuando la solución es tu diferenciador y tienes el talento.","8":"Priorizar también significa pausar o terminar lo que no da valor ni está alineado. Seguir invirtiendo en algo así es costo hundido.","9":"Satisfacción y productividad percibida son intangibles: importan, pero no se traducen directo a dinero. Costo, ingresos y horas extra son tangibles.","10":"Planear con Pricing Calculator y vigilar con Cost Explorer y presupuestos es la base. La capacidad reservada conviene cuando el uso ya es estable; la temperatura no cambia el costo.","11":"Cuando hay una obligación de explicar, la explicabilidad no es negociable. Se acepta perder un poco de precisión para cumplir.","12":"La IA responsable cuesta menos y funciona mejor si se diseña desde el inicio. Agregarla al final obliga a rehacer.","13":"La gobernanza de IA necesita miradas distintas y responsabilidad clara. Un solo equipo no ve todos los riesgos.","14":"En decisiones de alto impacto, como la salud, se necesitan guardrails, detección de alucinaciones y una persona que revise y escale los casos de riesgo.","15":"Los casos que afectan derechos o el acceso a oportunidades (crédito, empleo) son de riesgo alto y necesitan más controles. Los de productividad interna son de riesgo bajo.","16":"Un modelo de madurez dice en qué etapa estás y qué capacidades faltan para pasar a la siguiente. Muchos pilotos sin producción es la etapa Experiment.","17":"El miedo se combate con información clara y con un camino para la gente: qué cambia, cuándo y cómo se van a preparar.","18":"Escalar de forma iterativa, con un CoE y métricas claras, reduce el riesgo y mantiene la continuidad del negocio.","19":"Sin datos accesibles y de calidad no hay modelo que funcione. Los silos de datos son una barrera típica de preparación.","20":"Aprender haciendo (POC, hackatones) y capacitar en IA responsable crea capacidades internas. Encerrar la IA en un solo equipo frena la adopción."}};
+const DRANGE=null;
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function fdt(ts){ const d=new Date(ts); return d.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"")+" · "+d.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false}); }
+function lvl(p){ return p>=80?"ok":p>=70?"md":"hi"; }
+function lineChart(el, pts){
+  const n=pts.length, W=900,H=296,L=46,R=16,T=34,Bm=64, PAD=n===1?300:70, w=W-L-R-2*PAD, h=H-T-Bm;
+  const x=i=>L+PAD+(n===1?w/2:i*w/(n-1)), y=v=>T+h-(v/100)*h;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Calificación por intento: '+pts.map(p=>p.l+' '+p.v+'%').join(", ")+'">';
+  [0,20,40,60,80,100].forEach(v=>{ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#1e2a44"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" fill="#94a3b8" font-size="12" text-anchor="end">'+v+'%</text>'; });
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(80)+'" y2="'+y(80)+'" stroke="#22c55e" stroke-width="2" stroke-dasharray="6 5"/>';
+  if(n>1) s+='<polyline fill="none" stroke="#ff9900" stroke-width="3" points="'+pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")+'"/>';
+  pts.forEach((p,i)=>{ s+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="6" fill="#ff9900"/><text x="'+x(i)+'" y="'+(y(p.v)-12)+'" fill="#e2e8f0" font-size="13" font-weight="700" text-anchor="middle">'+p.v+'%</text>';
+    p.l.split("|").forEach((ln,j)=>{ s+='<text x="'+x(i)+'" y="'+(H-Bm+20+j*15)+'" fill="#94a3b8" font-size="12" text-anchor="middle">'+esc(ln)+'</text>'; }); });
+  el.innerHTML=s+'</svg>';
+}
+function barChart(el, cats, series, max, unit){
+  const W=440,H=260,L=40,R=10,T=14,Bm=34, w=W-L-R, h=H-T-Bm, g=w/cats.length, bw=(g*0.7)/series.length;
+  const y=v=>T+h-(v/max)*h;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(series.map(se=>se.name+": "+cats.map((c,i)=>c+" "+se.v[i]+unit).join(", ")).join(". "))+'">';
+  for(let v=0; v<=max; v+=max/5){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#1e2a44"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" fill="#94a3b8" font-size="11" text-anchor="end">'+Math.round(v)+unit+'</text>'; }
+  cats.forEach((c,i)=>{ const x0=L+i*g+g*0.15;
+    series.forEach((se,j)=>{ const v=se.v[i], bx=x0+j*bw; s+='<rect x="'+bx+'" y="'+y(v)+'" width="'+(bw-3)+'" height="'+(T+h-y(v))+'" rx="3" fill="'+se.c+'"/><text x="'+(bx+(bw-3)/2)+'" y="'+(y(v)-5)+'" fill="#e2e8f0" font-size="11" text-anchor="middle">'+v+'</text>'; });
+    s+='<text x="'+(L+i*g+g/2)+'" y="'+(H-12)+'" fill="#94a3b8" font-size="12" text-anchor="middle">'+c+'</text>'; });
+  el.innerHTML=s+'</svg>';
+}
+// Calificación del diagnóstico a partir de las respuestas guardadas (no depende de otras páginas)
+function diagCalc(){
+  const st=get("jaib-diagnostico"); if(!st||!st.done) return null;
+  const a=st.a||{}, sec=st.sec||{}, dom={}, time={}, fails=[]; let ok=0;
+  DATA.Q.forEach((q,i)=>{ const n=String(i+1), good=(a[n]||"")===DATA.KEY[n];
+    const d=dom[q.d]||(dom[q.d]=[0,0]); d[1]++; if(good){ d[0]++; ok++; } else fails.push({n:i+1,d:q.d,s:q.s,mine:a[n]||"—",key:DATA.KEY[n],exp:DATA.EXP[n]||""});
+    const t=time[q.d]||(time[q.d]=[0,0]); t[0]+=(sec[n]||0); t[1]++; });
+  return {ok,total:DATA.Q.length,dom,time,fails,base:st.base||0,fin:st.fin||null};
+}
+function guiaCalc(){
+  const st=get("jaib-guia1"); if(!st||!st.done) return null;
+  const r=Object.values(st.res||{}).filter(x=>x&&x.correcto!==undefined), byT={};
+  r.forEach(x=>{ const b=byT[x.tema]||(byT[x.tema]={ok:0,n:0}); b.n++; if(x.correcto) b.ok++; });
+  return {ok:r.filter(x=>x.correcto).length,total:r.length,base:st.base||0,fin:st.fin||null,byT};
+}
+function attempts(){
+  const out=[], d=diagCalc(), g=guiaCalc();
+  if(d) out.push({id:"diag",l:"Diagnóstico|20 preg.",n:"Diagnóstico",tipo:"Examen de práctica",ok:d.ok,total:d.total,tiempo:fmt(d.base),fecha:d.fin?fdt(d.fin):"—",rev:"diagnostico-revision.html"});
+  if(g) out.push({id:"g1",l:"Guía 1|ejercicios",n:"Guía 1",tipo:"Ejercicios (primer intento)",ok:g.ok,total:g.total,tiempo:fmt(g.base),fecha:g.fin?fdt(g.fin):"—",rev:null});
+  return out;
+}
+function renderProgreso(){
+  const A=attempts(), d=diagCalc(), g=guiaCalc();
+  if(!A.length){ $("listo").innerHTML=""; $("kpis").innerHTML=""; $("ch-line").innerHTML='<p class="sub" style="margin:0">Aún no hay resultados. Termina el diagnóstico y aquí aparecerán tus gráficas.</p>'; $("ch-dom").innerHTML=""; $("ch-time").innerHTML=""; $("lectura").style.display="none"; return; }
+  $("lectura").style.display="";
+  const last=A[A.length-1], lp=pct(last.ok,last.total), ex=A.filter(x=>x.id==="diag"), best=ex.length?Math.max(...ex.map(x=>pct(x.ok,x.total))):0;
+  const cls=best>=80?"si":best>=70?"casi":"no", txt=best>=80?"Vas en zona segura":best>=70?"Cerca, falta margen":"Todavía falta";
+  $("listo").innerHTML='<div class="ready '+cls+'"><span class="rb">'+(best>=80?"LISTO PARA SIMULACRO":best>=70?"CASI":"EN CONSTRUCCIÓN")+'</span><h3>'+txt+': '+best+'% en tu mejor examen de práctica</h3><p>Aprobar el examen real es 700 de 1000 (70%). Tu meta cómoda es 80% o más sostenido en varios simulacros, no uno solo.</p></div>';
+  const mods=["jaib-diagnostico","jaib-guia1"].filter(k=>{ const s=get(k); return s&&s.done; }).length;
+  const tot=A.reduce((s,x)=>s+(x.tiempo?(+x.tiempo.split(":")[0]*60+ +x.tiempo.split(":")[1]):0),0);
+  const nerr=d?d.fails.length:0;
+  $("kpis").innerHTML=[[best+"%","Mejor examen de práctica"],[mods+" de 4","Pasos hechos (diagnóstico, Guía 1, práctica, simulacro)"],[fmt(tot*1000),"Tiempo total de estudio"],[nerr,"Preguntas por reforzar"]].map(k=>'<div class="kpi"><div class="v">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>').join("");
+  lineChart($("ch-line"), A.map(h=>({l:h.l,v:pct(h.ok,h.total)})));
+  const cats=Object.keys(DN);
+  if(d){ barChart($("ch-dom"), cats, [{name:"Diagnóstico",c:"#ff9900",v:cats.map(k=>pct(d.dom[k][0],d.dom[k][1]))}], 100, "%");
+    $("lg-dom").innerHTML='<span><i style="background:#ff9900"></i>Diagnóstico</span>';
+    barChart($("ch-time"), cats, [{name:"Diagnóstico",c:"#60a5fa",v:cats.map(k=>Math.round(d.time[k][0]/d.time[k][1]))}], Math.max(60,Math.ceil(Math.max(...cats.map(k=>d.time[k][0]/d.time[k][1]))/10)*10), " s");
+    $("lg-time").innerHTML='<span><i style="background:#60a5fa"></i>Diagnóstico · el examen real da unos 90 s por pregunta</span>'; }
+  // Lectura honesta
+  let L="";
+  if(d){ const dd=cats.slice().sort((a,b)=>pct(d.dom[a][0],d.dom[a][1])-pct(d.dom[b][0],d.dom[b][1]));
+    const low=dd.filter(k=>pct(d.dom[k][0],d.dom[k][1])<=Math.min(...dd.map(z=>pct(d.dom[z][0],d.dom[z][1]))));
+    const avg=Math.round(d.base/1000/d.total);
+    L+='<b>Lectura honesta.</b> '+d.ok+' de '+d.total+' ('+pct(d.ok,d.total)+'%) en el diagnóstico. ';
+    L+=(low.length===cats.length?'Todos los dominios van parejos. ':'Lo más flojo: '+low.map(k=>k+" "+(low.length>1?"":DN[k])).join(", ").trim()+' ('+pct(d.dom[low[0]][0],d.dom[low[0]][1])+'%). ');
+    L+='Usaste unos '+avg+' s por pregunta; el examen real da más tiempo, así que puedes releer cada una antes de contestar. ';
+    L+=d.fails.length?'Fallaste '+d.fails.length+' pregunta(s): ábrelas en Mis errores.':'No fallaste ninguna.';
+  }
+  if(g) L+=' Guía 1: '+g.ok+' de '+g.total+' ejercicios al primer intento.';
+  $("lectura").innerHTML=L;
+}
+function renderExamenes(){
+  const A=attempts();
+  $("tbl").innerHTML='<thead><tr><th>Intento</th><th>Tipo</th><th>Calificación</th><th>Tiempo</th><th>Fecha</th><th>Revisión</th></tr></thead><tbody>'+
+    (A.length?A.map(h=>{ const p=pct(h.ok,h.total); return '<tr><td><b>'+esc(h.n)+'</b></td><td>'+esc(h.tipo)+'</td><td><span class="pill '+lvl(p)+'">'+h.ok+' de '+h.total+' · '+p+'%</span></td><td>'+h.tiempo+'</td><td>'+h.fecha+'</td><td>'+(h.rev?'<a href="'+h.rev+'">Ver respuestas</a>':'—')+'</td></tr>'; }).join(""):'<tr><td colspan="6">Todavía no hay exámenes terminados.</td></tr>')+'</tbody>';
+  const d=diagCalc();
+  $("blocks").innerHTML=d?'<table class="tbl"><thead><tr><th>Dominio (diagnóstico)</th><th>Correctas</th><th>%</th></tr></thead><tbody>'+Object.keys(DN).map(k=>{ const v=d.dom[k], p=pct(v[0],v[1]); return '<tr><td>'+k+' · '+DN[k]+'</td><td>'+v[0]+' de '+v[1]+'</td><td><span class="pill '+lvl(p)+'">'+p+'%</span></td></tr>'; }).join("")+'</tbody></table>':'<p class="sub" style="margin:0">Aparece cuando termines el diagnóstico.</p>';
+}
+function renderErrores(){
+  const d=diagCalc(), g=guiaCalc(); let h="";
+  if(!d&&!g){ $("errs").innerHTML='<div class="card"><p class="sub" style="margin:0">Todavía no hay errores que mostrar. Termina el diagnóstico.</p></div>'; return; }
+  if(d){ h+='<div class="card"><h3 style="margin-top:0">Diagnóstico: '+(d.fails.length?d.fails.length+' pregunta(s) por reforzar':'sin errores')+'</h3>';
+    if(d.fails.length) h+='<table class="tbl"><thead><tr><th>Pregunta</th><th>Tu respuesta</th><th>Correcta</th><th>Por qué</th></tr></thead><tbody>'+d.fails.map(f=>'<tr><td><b>'+f.n+' · '+f.d+'</b><br><span style="color:var(--muted);font-size:13px">'+esc(f.s)+'</span></td><td><span class="pill hi">'+f.mine+'</span></td><td><span class="pill ok">'+f.key+'</span></td><td>'+esc(f.exp)+'</td></tr>').join("")+'</tbody></table>';
+    h+='<div class="row" style="margin-top:12px"><a class="btn" href="diagnostico-revision.html">Abrir la revisión completa</a> <a class="btn sec" href="contrastes.html">Hoja de contrastes</a></div></div>'; }
+  if(g){ const T=Object.keys(g.byT).filter(k=>g.byT[k].ok<g.byT[k].n);
+    h+='<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Guía 1: temas con ejercicios fallados</h3>'+(T.length?'<table class="tbl"><thead><tr><th>Tema</th><th>Correctos</th></tr></thead><tbody>'+T.map(k=>'<tr><td>'+esc(k)+'</td><td><span class="pill '+lvl(pct(g.byT[k].ok,g.byT[k].n))+'">'+g.byT[k].ok+' de '+g.byT[k].n+'</span></td></tr>').join("")+'</tbody></table>':'<p class="sub" style="margin:0">Sin ejercicios fallados al primer intento.</p>')+'</div>'; }
+  $("errs").innerHTML=h;
+}
+function renderAll(){ renderProgreso(); renderExamenes(); renderErrores(); }
 const MODS = [
   {k:"jaib-diagnostico", n:"Paso 0", t:"Diagnóstico", d:"20 preguntas en 30 minutos, 5 por dominio. Para ver de dónde partes.", href:"diagnostico.html", kind:"sim", rev:"diagnostico-revision.html"},
   {k:"jaib-guia1", n:"Paso 1", t:"Guía 1 · Los 4 dominios", d:"10 temas paso a paso: tipo de solución, valor y ROI, IA responsable, gobernanza, madurez y escalar.", href:"guia-1.html", kind:"guia"},
@@ -182,7 +334,7 @@ function status(m){
   if(!st.done) return {cls:"prog", txt:"En curso · "+res.length+" resueltos", btn:"Continuar"};
   return {cls:"done", txt:"Terminado · "+ok+" de "+res.length+" · "+fmt(st.base), btn:"Ver resultados"};
 }
-function renderMods(){ $("mods").innerHTML=MODS.map(m=>{ const s=status(m); return '<article class="mod" data-k="'+(m.k||'')+'"><div class="n">'+m.n+'</div><h3>'+m.t+'</h3><p>'+m.d+'</p><div class="st '+s.cls+'">'+s.txt+'</div>'+(s.btn?'<a class="btn" href="'+(s.href||m.href)+'">'+s.btn+'</a>':'')+'</article>'; }).join(""); renderNext(); renderRes(); }
+function renderMods(){ renderAll(); $("mods").innerHTML=MODS.map(m=>{ const s=status(m); return '<article class="mod" data-k="'+(m.k||'')+'"><div class="n">'+m.n+'</div><h3>'+m.t+'</h3><p>'+m.d+'</p><div class="st '+s.cls+'">'+s.txt+'</div>'+(s.btn?'<a class="btn" href="'+(s.href||m.href)+'">'+s.btn+'</a>':'')+'</article>'; }).join(""); renderNext(); }
 function weakest(){ const sc=scores().diagnostico; if(!sc||!sc.dom) return null; return Object.keys(sc.dom).sort((a,b)=>pct(sc.dom[a][0],sc.dom[a][1])-pct(sc.dom[b][0],sc.dom[b][1])); }
 function nextStep(){
   const d=get("jaib-diagnostico");
@@ -203,13 +355,6 @@ function renderNext(){
     '<div class="row">'+(n.href?'<a class="btn" href="'+n.href+'">'+n.btn+'</a>':'')+'<a class="btn sec" href="contrastes.html">Hoja de contrastes</a></div>';
   document.querySelectorAll(".mod").forEach(el=>{ el.classList.toggle("is-next", !!n.key && el.dataset.k===n.key); });
   document.querySelectorAll(".mod.is-next h3").forEach(h3=>{ if(!h3.previousElementSibling.classList.contains("nx")) h3.insertAdjacentHTML("beforebegin",'<span class="nx">Siguiente</span>'); });
-}
-function renderRes(){
-  const sc=scores().diagnostico;
-  if(!sc||!sc.dom){ $("res").innerHTML=""; return; }
-  $("res").innerHTML='<h2>Tu diagnóstico por dominio</h2><div class="card"><table class="dtab"><thead><tr><th>Dominio</th><th>Correctas</th><th>%</th></tr></thead><tbody>'+
-    Object.keys(DN).map(d=>{ const v=sc.dom[d]||[0,0]; return '<tr><td>'+d+' · '+DN[d]+'</td><td>'+v[0]+' de '+v[1]+'</td><td>'+pct(v[0],v[1])+'%</td></tr>'; }).join("")+
-    '<tr><td><b>Total</b></td><td><b>'+sc.ok+' de '+sc.total+'</b></td><td><b>'+pct(sc.ok,sc.total)+'%</b></td></tr></tbody></table></div>';
 }
 function envioInfo(){ const el=$("envio-info"); if(!el||!window.AIF_ULTIMOS) return; const l=AIF_ULTIMOS();
   el.textContent = l.length ? "Último intento: "+l[0].m+" a las "+new Date(l[0].t).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false})+" · "+l[0].e : "Todavía no hay envíos en este navegador."; }
@@ -238,6 +383,11 @@ $("impf").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
   m.querySelectorAll("[data-vh-close]").forEach(function(x){ x.onclick=function(){ t(false); }; });
   m.addEventListener("click",function(e){ if(e.target===m) t(false); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&m.classList.contains("open")) t(false); }); })();
+// Pestañas
+(function(){ const tabs=["progreso","examenes","errores","material"];
+  function sel(n){ tabs.forEach(t=>{ const b=$("t-"+t), p=$("p-"+t), on=t===n; b.setAttribute("aria-selected",on?"true":"false"); b.tabIndex=on?0:-1; p.classList.toggle("hidden",!on); }); try{ sessionStorage.setItem("jaib-tab",n); }catch(e){} }
+  tabs.forEach(t=>{ $("t-"+t).onclick=()=>sel(t); });
+  window.__selTab=sel; const s=sessionStorage.getItem("jaib-tab"); if(s&&tabs.includes(s)) sel(s); })();
 if(sessionStorage.getItem("jaib-auth")==="ok") showApp(); else showLogin();
 </script>
 </body>
