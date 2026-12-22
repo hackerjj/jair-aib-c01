@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff9900'/%3E%3Ctext x='32' y='41' font-size='22' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23111'%3EAIB%3C/text%3E%3C/svg%3E">
+<script src="auth.js"></script>
+<script src="sync.js?v=1.0.0"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice 1 · AIB-C01</title>
+<style>
+  :root { --bg:#0f172a; --card:#111c33; --ink:#e2e8f0; --muted:#94a3b8; --accent:#ff9900; --ok:#22c55e; --bad:#ef4444; --line:#1e2a44; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  .wrap { padding-top:44px !important; max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .pbar { flex:1; height:12px; background:#1e2a44; border-radius:99px; overflow:hidden; }
+  .pbar i { display:block; height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .timer { font-variant-numeric:tabular-nums; font-weight:700; font-size:16px; min-width:64px; text-align:right; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .kind { font-size:12px; color:var(--accent); font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+  h1 { font-size:24px; margin:0 0 8px; }
+  h2 { font-size:19px; margin:6px 0 16px; }
+  p.muted { color:var(--muted); }
+  .btn { background:var(--accent); color:#111; border:0; border-radius:10px; padding:12px 18px; font-weight:800; font-size:15px; cursor:pointer; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.sec { background:#1e2a44; color:var(--ink); }
+  button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .col { display:flex; flex-direction:column; gap:10px; }
+  .chip { display:block; width:100%; text-align:left; background:#0d1629; color:var(--ink); border:2px solid var(--line); border-radius:10px; padding:11px 12px; font-size:14.5px; cursor:pointer; }
+  .chip:hover { border-color:#334366; }
+  .chip.sel { border-color:var(--accent); background:#1a2540; }
+  .chip.done { border-color:var(--ok); background:#10291c; color:#9be7b4; cursor:default; }
+  .chip.wrong { border-color:var(--bad); background:#2a1215; }
+  .chip.used { visibility:hidden; }
+  .bank { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .bank .chip { width:auto; display:inline-block; }
+  .sentence { font-size:17px; line-height:2.2; }
+  .blank { display:inline-block; min-width:130px; border:0; border-bottom:2px solid var(--accent); padding:0 8px; margin:0 3px; text-align:center; cursor:pointer; background:none; color:var(--ink); font-size:16px; }
+  .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+  .fb { margin-top:16px; padding:14px; border-radius:10px; font-size:14.5px; }
+  .fb.ok { background:#10291c; border:1px solid #1f6b3c; }
+  .fb.bad { background:#2a1215; border:1px solid #7f1d1d; }
+  .fb b.t { display:block; font-size:16px; margin-bottom:4px; }
+  .fb.ok b.t { color:var(--ok); } .fb.bad b.t { color:#fca5a5; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; margin-top:8px; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#0d1629; color:var(--accent); }
+  tr:nth-child(even) td { background:#0d1629; }
+  .tip { border-left:3px solid var(--accent); background:#0d1629; padding:9px 12px; margin:14px 0 0; border-radius:0 8px 8px 0; font-size:14.5px; } .tip b { color:var(--accent); }
+  .flash { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; }
+  .fcard { background:#0d1629; border:2px solid var(--line); border-radius:12px; padding:14px; min-height:110px; cursor:pointer; color:var(--ink); font-size:14.5px; text-align:left; width:100%; }
+  .fcard .term { font-weight:800; color:var(--accent); display:block; margin-bottom:4px; }
+  .fcard .hint { color:var(--muted); font-size:12.5px; }
+  .fcard.flip { border-color:#1f6b3c; }
+  .score { font-size:40px; font-weight:800; color:var(--accent); }
+  #msg { color:var(--ok); font-size:13px; margin-top:8px; min-height:1em; }
+  @media (max-width:560px){ .grid2{grid-template-columns:1fr;} }
+
+  .ord .chip{display:flex;gap:10px;align-items:center}
+  .ord .num{min-width:26px;height:26px;border-radius:99px;background:#1e2a44;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .ord .chip.done .num{background:var(--ok);color:#052e16}
+</style>
+</head>
+<body>
+<a href="index.html#material" style="position:fixed;top:10px;left:12px;z-index:50;background:#1e2a44;color:#e2e8f0;text-decoration:none;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;padding:7px 11px;border-radius:8px">Home</a>
+
+<div class="wrap">
+  <header>
+    <div class="pbar" aria-hidden="true"><i id="pb"></i></div>
+    <div class="timer" id="timer" aria-label="Elapsed time">00:00</div>
+    <button type="button" class="btn sec" id="restart" style="padding:6px 10px;font-size:13px">Restart</button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+const T = [
+ {id:"rules", title:"1. Rules, machine learning or generative AI?",
+  head:["If the problem...","Use","Why"],
+  rows:[["Has fixed, known, documentable rules","Rule-based automation","Cheaper, explainable, predictable. No AI needed"],
+        ["Needs predictions from patterns in historical data","Machine learning","Rules are too hard to write"],
+        ["Needs new content: summaries, drafts, answers","Generative AI","Creates and transforms unstructured content"],
+        ["Needs several steps with tools and decisions","AI agent","Plans and acts across systems"]],
+  tip:"<b>You missed this in the diagnostic (question 2).</b> When the logic is clear and stable, the best answer is rules, not AI. A strategist does not add AI for its own sake.",
+  match:[["Approve a refund if the amount is under a fixed limit and the customer has fewer than two refunds","Rule-based automation"],["Predict which customers will cancel next month from three years of behavior","Machine learning"],["Draft a first reply to a customer email","Generative AI"],["Research an issue by calling billing and shipping systems and then write a resolution","AI agent"],["Calculate sales tax from a published table","Rule-based automation"]],
+  fill:[{text:"When the rules are fixed and known, the best fit is ___. When the pattern is hard to write as rules, use ___.", ans:["rule-based automation","machine learning"], bank:["rule-based automation","machine learning","an AI agent","fine-tuning"]}],
+  mc:[{q:"A refund process follows documented rules: approve if the amount is under 500 pesos and the customer has fewer than two refunds this year. What should a strategist recommend?", o:["Fine-tune a foundation model","Rule-based automation, because the logic is fixed and known","Deploy an AI agent to decide each case","Train a machine learning model on past refunds"], a:1, e:"Fixed, documented logic is cheaper, more explainable and more predictable with rules. AI adds cost and risk with no benefit."},
+      {q:"A retailer wants to flag which of its 2 million customers are likely to stop buying, using years of purchase history. Which approach fits?", o:["Rule-based automation with one threshold","Machine learning on the historical data","A text generation model","A translation service"], a:1, e:"Predicting an outcome from patterns in historical data is a machine learning task."},
+      {q:"An executive asks whether to use generative AI to calculate invoice totals from price lists and tax tables. What is the best advice?", o:["Yes, generative AI is always more accurate","No, deterministic calculations are better handled by rules or standard software","Yes, but only with a larger model","Only if the temperature is high"], a:1, e:"Exact calculations need deterministic logic. Generative AI can produce plausible but wrong numbers."}]},
+
+ {id:"benefit", title:"2. Tangible and intangible benefits",
+  head:["Type","Meaning","Examples"],
+  rows:[["Tangible","Directly measurable in money, time or volume","Lower cost per ticket, more revenue, fewer hours, fewer errors"],
+        ["Intangible","Real but hard to turn directly into money","Employee satisfaction, morale, brand perception, better decisions"]],
+  tip:"<b>You missed this in the diagnostic (question 9, choose TWO).</b> Satisfaction and perception matter, but they are intangible. If a benefit can be counted in dollars, hours or units, it is tangible.",
+  match:[["Lower handling cost per support ticket","Tangible"],["Higher employee morale","Intangible"],["Additional revenue from upselling","Tangible"],["Better brand perception","Intangible"],["Fewer hours spent on manual data entry","Tangible"]],
+  fill:[{text:"Cost savings, extra revenue and saved hours are ___ benefits. Morale, satisfaction and perception are ___ benefits.", ans:["tangible","intangible"], bank:["tangible","intangible","hidden","leading"]}],
+  mc:[{q:"A company builds the business case for an AI assistant for its sales team. Which TWO benefits are INTANGIBLE?", o:["Higher employee satisfaction","Reduced cost per proposal","Better brand perception","Additional revenue from faster follow-up","Fewer hours spent on reporting"], a:[0,2], e:"Satisfaction and brand perception are valuable but hard to convert directly into money. Cost, revenue and hours are tangible."},
+      {q:"Which TWO are TANGIBLE benefits of an AI project?", o:["Annual cost reduction in the support center","Improved morale","Revenue growth from a new recommendation feature","Greater trust in the leadership team","A stronger innovation culture"], a:[0,2], e:"Cost reduction and revenue growth can be measured directly. Morale, trust and culture are intangible."},
+      {q:"Which measure must exist BEFORE launch so that benefits can be shown later?", o:["A baseline of the current process","A vendor estimate","The final ROI","A user satisfaction trophy"], a:0, e:"Benefits are shown by comparing with a baseline measured before the change."},
+      {q:"Which is a LEADING indicator of success for a new AI assistant?", o:["Annual savings","Weekly active users","Year-end profit","Three-year ROI"], a:1, e:"Leading indicators appear early, such as adoption. Savings and profit are lagging."}]},
+
+ {id:"risk", title:"3. Classifying use cases by risk",
+  head:["Risk level","What it looks like","Controls"],
+  rows:[["High","Affects people's rights, safety or access to opportunities: hiring, credit, health, legal decisions","Human oversight, bias testing, documentation, strict approval, monitoring"],
+        ["Medium","Customer-facing content or internal decisions with moderate impact","Review, guardrails, testing"],
+        ["Low","Internal productivity with no impact on rights: spell-check, meeting titles, summarizing public text","Basic policy and monitoring"]],
+  tip:"<b>You missed this in the diagnostic (question 15, choose TWO).</b> Ask: does the output decide something about a person's job, money, health or access? If yes, it is high risk.",
+  match:[["Screening resumes and ranking job candidates","High risk"],["Deciding who qualifies for a loan","High risk"],["Generating titles for internal meetings","Low risk"],["Checking spelling in internal memos","Low risk"],["Triage of patients by urgency","High risk"]],
+  fill:[{text:"Decisions about hiring and credit are ___ risk and need more controls. Spell-check for memos is ___ risk.", ans:["high","low"], bank:["high","low","medium","no"]}],
+  order:[{q:"Put the steps to govern a new use case by risk in order", steps:["Describe the use case and who is affected","Classify its risk level","Apply the controls that match the level","Approve and launch with an owner","Monitor and review over time"]}],
+  mc:[{q:"A company sorts its AI use cases by risk to decide how much governance each needs. Which TWO should be classified as HIGH risk?", o:["Screening job applicants","Suggesting titles for internal meetings","Deciding credit eligibility","Spell-checking internal memos","Summarizing a public news article"], a:[0,2], e:"Hiring and credit decisions affect people's opportunities and rights, so they are high risk."},
+      {q:"Which TWO use cases should receive the LEAST governance effort?", o:["Rewording internal announcements","Approving insurance claims automatically","Suggesting subject lines for internal emails","Ranking patients for treatment","Deciding who gets a scholarship"], a:[0,2], e:"Internal productivity tasks with no effect on rights are low risk. Claims, treatment and scholarships affect people directly."},
+      {q:"A team says an AI hiring tool is low risk because it only 'suggests' rankings, and recruiters usually follow them. How should a strategist respond?", o:["Agree; suggestions are never high risk","Treat it as high risk because it influences decisions about people, and require bias testing and human oversight","Ignore it until a complaint arrives","Ban the use of AI in the company"], a:1, e:"What matters is the impact on people. If recruiters rely on the ranking, the use case is high risk."}]},
+
+ {id:"two", title:"4. Technique for 'choose TWO' questions",
+  head:["Step","What to do","Why"],
+  rows:[["1","Read what is asked: 'TWO', 'LEAST effort', 'MOST effective'","Each word changes the best answer"],
+        ["2","Decide the category first (for example tangible or intangible) before reading options","Avoids being pulled by tempting distractors"],
+        ["3","Eliminate options that are technical tasks, extreme actions or one-off fixes","Strategist answers are about business, governance and people"],
+        ["4","Pick the two that BOTH satisfy the condition","Partial answers get no credit"],
+        ["5","Check that your two are not the same idea twice","Questions usually want two different correct points"]],
+  tip:"<b>Pattern in your mistakes:</b> in the diagnostic you got two multiple-answer questions half right. Before you pick, say the category out loud, then choose the two that fit it.",
+  fill:[{text:"In a 'choose TWO' question I first decide the ___, then I eliminate the extreme or ___ options.", ans:["category","technical"], bank:["category","technical","longest","cheapest"]}],
+  order:[{q:"Put the steps for answering a multiple-answer question in order", steps:["Read the question and note the word TWO","Name the category being tested","Eliminate extreme and technical options","Choose the two that both fit the category","Re-read the question to double-check"]}],
+  mc:[{q:"Which TWO actions help reduce shadow AI risk in a company?", o:["Ban all generative AI tools immediately","Provide approved tools and clearly classify which tools are approved, blocked or under evaluation","Wait for national regulation","Monitor AI usage and costs","Let each team choose any tool it wants"], a:[1,3], e:"Shadow AI is reduced by giving approved options with clear rules and by monitoring use. Bans push usage underground."},
+      {q:"Which TWO are good signs in an answer option for a strategist-level question?", o:["Start small, measure a baseline and scale in stages","Tune the model hyperparameters","Involve business, legal, compliance and technology with clear owners","Launch to all users on day one","Wait for the technology to mature"], a:[0,2], e:"Baseline, staged scaling and cross-functional ownership are strategist-level answers. Hyperparameters are engineering work; big-bang launches and waiting are extremes."},
+      {q:"Which TWO describe what a pilot should have BEFORE it starts?", o:["Success criteria agreed in advance","A baseline of the current process","A launch date for all users","A final ROI number","A decision to scale regardless of results"], a:[0,1], e:"A pilot needs measurable success criteria and a baseline to prove value. Results and ROI come afterward."}]}
+];
+// Arma los pasos: por cada tema, lección (tabla), tarjetas, unir y completar.
+const S = [];
+T.forEach(t=>{
+  if(t.rows) S.push({t:"lesson", topic:t});
+  if(t.flash) S.push({t:"flash", topic:t, cards:t.flash});
+  if(t.match) S.push({t:"match", topic:t, pairs:t.match});
+  if(t.fill) t.fill.forEach(f=>S.push({t:"fill", topic:t, f}));
+  if(t.order) t.order.forEach(o=>S.push({t:"order", topic:t, o}));
+  if(t.mc) t.mc.forEach(q=>S.push({t:"mc", topic:t, q}));
+});
+const SCORED = S.filter(s=>["match","fill","order","mc"].includes(s.t)).length;
+const KIND = {lesson:"Lesson", flash:"What does it mean?", match:"Match the pairs", fill:"Complete the sentence", order:"Put the steps in order", mc:"Choose the best answer"};
+const KEY = "jaib-practica";
+let st = JSON.parse(localStorage.getItem(KEY) || "null") || {started:false, done:false, idx:0, base:0, res:{}};
+let runFrom=null, stepFrom=null, tick=null, cur=null;
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); }
+function elapsed(){ return st.base + (runFrom ? Date.now()-runFrom : 0); }
+function fmt(ms){ const s=Math.round(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function startClock(){ runFrom=Date.now(); tick=setInterval(()=>{ document.getElementById("timer").textContent=fmt(elapsed()); },500); }
+function stopClock(){ st.base=elapsed(); runFrom=null; clearInterval(tick); document.getElementById("timer").textContent=fmt(st.base); save(); }
+window.addEventListener("beforeunload", ()=>{ if(runFrom){ st.base=elapsed(); save(); } });
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+const app=document.getElementById("app");
+function progress(){ document.getElementById("pb").style.width=(100*st.idx/S.length)+"%"; }
+
+function intro(){
+  app.innerHTML='<div class="card"><div class="kind">Practice 1 · built from your mistakes</div><h1>'+T.length+' topics</h1>'+
+   '<p class="muted">This practice targets what you missed in the diagnostic: rules versus AI, tangible versus intangible benefits, and risk classification of use cases. Exercises are in the style of the exam. Each one counts as correct only if you solve it with no mistakes on the first try.</p>'+
+   '<p class="muted">The timer starts when you click Start. Total time and time per step are saved.</p>'+
+   '<div class="actions"><button class="btn" id="go">Start</button></div></div>';
+  document.getElementById("go").onclick=()=>{ st.started=true; save(); startClock(); show(); };
+}
+function head(s){ const pos=st.idx+1; return '<div class="kind">'+esc(s.topic.title)+' · '+KIND[s.t]+' · Step '+pos+' of '+S.length+'</div>'; }
+function show(){
+  progress();
+  if(st.idx>=S.length) return finish();
+  const s=S[st.idx]; stepFrom=elapsed(); cur={s, err:0, resp:null};
+  if(s.t==="lesson") renderLesson(s); else if(s.t==="flash") renderFlash(s); else if(s.t==="match") renderMatch(s); else if(s.t==="fill") renderFill(s); else if(s.t==="order") renderOrder(s); else renderMC(s);
+}
+function nextBtn(container,label){
+  const a=document.createElement("div"); a.className="actions";
+  const b=document.createElement("button"); b.className="btn"; b.textContent=label||(st.idx+1>=S.length?"See results":"Continue");
+  b.onclick=()=>{ if(!st.res[st.idx]) recordTime(); st.idx++; save(); show(); };
+  a.appendChild(b); container.appendChild(a); b.focus();
+}
+function recordTime(){ st.res[st.idx]={tipo:cur.s.t, tema:cur.s.topic.title, segundos:Math.round((elapsed()-stepFrom)/1000)}; save(); }
+function record(ok){ st.res[st.idx]={tipo:cur.s.t, tema:cur.s.topic.title, correcto:ok, errores:cur.err, segundos:Math.round((elapsed()-stepFrom)/1000), respuesta:cur.resp}; save(); }
+
+function renderLesson(s){
+  const t=s.topic, card=document.createElement("div"); card.className="card";
+  let h=head(s)+'<h2>'+esc(t.title)+'</h2><table><thead><tr>'+t.head.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+
+    t.rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+esc(c)+'</b>':esc(c))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+  if(t.tip) h+='<div class="tip">'+t.tip+'</div>';
+  card.innerHTML=h; app.innerHTML=""; app.appendChild(card); nextBtn(card,"Got it, continue");
+}
+function renderFlash(s){
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML=head(s)+'<h2>Tap each card to see what it means</h2><div class="flash" id="fl"></div>';
+  app.innerHTML=""; app.appendChild(card);
+  const g=card.querySelector("#fl"); let seen=0; const total=s.cards.length;
+  s.cards.forEach(c=>{ const b=document.createElement("button"); b.className="fcard"; b.type="button"; b.setAttribute("aria-expanded","false");
+    const front='<span class="term">'+esc(c[0])+'</span><span class="hint">Tap to flip</span>', back='<span class="term">'+esc(c[0])+'</span>'+esc(c[1]);
+    b.innerHTML=front; let opened=false;
+    b.onclick=()=>{ const f=b.classList.toggle("flip"); b.innerHTML=f?back:front; b.setAttribute("aria-expanded",f?"true":"false");
+      if(f&&!opened){ opened=true; seen++; if(seen===total) btn.disabled=false; } };
+    g.appendChild(b); });
+  nextBtn(card); const btn=card.querySelector(".actions .btn"); btn.disabled=true; btn.title="Flip all the cards to continue";
+}
+function feedback(ok,correct){
+  const box=document.createElement("div"); box.className="fb "+(ok?"ok":"bad");
+  box.innerHTML='<b class="t">'+(ok?"Correct":"Not quite")+'</b>'+(ok||!correct?"":'<div>Correct answer: <b>'+esc(correct)+'</b></div>');
+  return box;
+}
+function renderMatch(s){
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML=head(s)+'<h2>Match each concept with its pair</h2><div class="grid2"><div class="col" id="L"></div><div class="col" id="R"></div></div>';
+  app.innerHTML=""; app.appendChild(card);
+  const L=card.querySelector("#L"), R=card.querySelector("#R"); let sel=null, left=s.pairs.length;
+  s.pairs.forEach((p,i)=>{ const b=document.createElement("button"); b.className="chip"; b.textContent=p[0]; b.dataset.i=i; L.appendChild(b);
+    b.onclick=()=>{ if(b.classList.contains("done")) return; L.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); sel=b; }; });
+  shuffle(s.pairs.map((p,i)=>i)).forEach(i=>{ const b=document.createElement("button"); b.className="chip"; b.textContent=s.pairs[i][1]; b.dataset.i=i; R.appendChild(b);
+    b.onclick=()=>{ if(b.classList.contains("done")||!sel) return;
+      if(b.dataset.i===sel.dataset.i){ [b,sel].forEach(x=>{x.classList.remove("sel");x.classList.add("done");}); sel=null; left--;
+        if(!left){ cur.resp="all matched"; const ok=cur.err===0; record(ok);
+          const fb=feedback(ok,""); if(!ok){ fb.querySelector("b.t").textContent="Completed with "+cur.err+" mistake(s)"; } card.appendChild(fb); nextBtn(card); } }
+      else { cur.err++; const x=sel; b.classList.add("wrong"); x.classList.add("wrong"); setTimeout(()=>{b.classList.remove("wrong"); x.classList.remove("wrong");},600); } }; });
+}
+function renderFill(s){
+  const f=s.f, card=document.createElement("div"); card.className="card";
+  const parts=f.text.split("___"); let h=head(s)+'<h2>Complete the sentence</h2><p class="sentence">';
+  parts.forEach((p,i)=>{ h+=esc(p); if(i<parts.length-1) h+='<button class="blank" aria-label="Blank '+(i+1)+'">&nbsp;</button>'; });
+  h+='</p><div class="bank" id="bank"></div><div class="actions"><button class="btn" id="chk" disabled>Check</button></div>';
+  card.innerHTML=h; app.innerHTML=""; app.appendChild(card);
+  const fill=new Array(f.ans.length).fill(null), bank=card.querySelector("#bank"), chk=card.querySelector("#chk"), blanks=[...card.querySelectorAll(".blank")];
+  shuffle(f.bank).forEach(w=>{ const b=document.createElement("button"); b.className="chip"; b.textContent=w; bank.appendChild(b);
+    b.onclick=()=>{ if(chk.dataset.done) return; const k=fill.indexOf(null); if(k<0) return; fill[k]=b; b.classList.add("used"); blanks[k].textContent=w; chk.disabled=fill.includes(null); }; });
+  blanks.forEach((bl,k)=>bl.onclick=()=>{ if(!fill[k]||chk.dataset.done) return; fill[k].classList.remove("used"); fill[k]=null; bl.innerHTML="&nbsp;"; chk.disabled=true; });
+  chk.onclick=()=>{ chk.dataset.done=1; const got=fill.map(b=>b.textContent); cur.resp=got.join(" | ");
+    const ok=got.every((g,i)=>g===f.ans[i]); if(!ok) cur.err=1; record(ok);
+    chk.parentNode.remove(); card.appendChild(feedback(ok,f.ans.join(" / "))); nextBtn(card); };
+}
+
+
+function renderOrder(s){
+  const o=s.o, card=document.createElement("div"); card.className="card ord";
+  card.innerHTML=head(s)+'<h2>'+esc(o.q)+'</h2><p class="muted">Tap the steps in the correct order, first to last.</p><div class="col" id="ol"></div>';
+  app.innerHTML=""; app.appendChild(card);
+  const L=card.querySelector("#ol"); let next=0;
+  shuffle(o.steps.map((t,i)=>i)).forEach(i=>{ const b=document.createElement("button"); b.className="chip"; b.type="button";
+    b.innerHTML='<span class="num">·</span><span>'+esc(o.steps[i])+'</span>'; L.appendChild(b);
+    b.onclick=()=>{ if(b.classList.contains("done")) return;
+      if(i===next){ b.classList.add("done"); b.querySelector(".num").textContent=String(next+1); next++;
+        if(next===o.steps.length){ cur.resp="order complete"; const ok=cur.err===0; record(ok);
+          const fb=feedback(ok,""); if(!ok) fb.querySelector("b.t").textContent="Completed with "+cur.err+" mistake(s)"; card.appendChild(fb); nextBtn(card); } }
+      else { cur.err++; b.classList.add("wrong"); setTimeout(()=>b.classList.remove("wrong"),600); } }; });
+}
+function renderMC(s){
+  const q=s.q, card=document.createElement("div"); card.className="card";
+  const multi=Array.isArray(q.a), need=multi?q.a.length:1, picked=new Set();
+  card.innerHTML=head(s)+'<h2>'+esc(q.q)+'</h2>'+(multi?'<p class="muted">Choose '+need+'.</p>':'')+'<div class="col" id="mo"></div>';
+  app.innerHTML=""; app.appendChild(card);
+  const M=card.querySelector("#mo"); let done=false; const btns=[];
+  function finish(){ done=true; const right=multi?q.a:[q.a]; const ok=picked.size===right.length&&right.every(x=>picked.has(x)); cur.resp=[...picked].map(i=>"ABCDE"[i]).join(""); if(!ok) cur.err=1; record(ok);
+    btns.forEach((b,i)=>{ if(right.includes(i)) b.classList.add("done"); else if(picked.has(i)) b.classList.add("wrong"); b.classList.remove("sel"); });
+    const fb=feedback(ok,ok?"":right.map(i=>"ABCDE"[i]+") "+q.o[i]).join(" / ")); const ex=document.createElement("div"); ex.style.marginTop="6px"; ex.textContent=q.e; fb.appendChild(ex); card.appendChild(fb); nextBtn(card); }
+  q.o.forEach((t,i)=>{ const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent="ABCDE"[i]+") "+t; M.appendChild(b); btns.push(b);
+    b.onclick=()=>{ if(done) return;
+      if(!multi){ picked.add(i); finish(); return; }
+      if(picked.has(i)){ picked.delete(i); b.classList.remove("sel"); } else if(picked.size<need){ picked.add(i); b.classList.add("sel"); }
+      if(picked.size===need) finish(); }; });
+}
+function scored(){ return Object.values(st.res).filter(r=>["match","fill","order","mc"].includes(r.tipo)); }
+function summaryText(){
+  const sc=scored(), ok=sc.filter(r=>r.correcto).length;
+  const lines=Object.keys(st.res).map(Number).sort((a,b)=>a-b).map(i=>{ const r=st.res[i];
+    return (i+1)+" · "+r.tema+" · "+KIND[r.tipo]+(r.correcto===undefined?"":(r.correcto?" · correct":" · incorrect")+(r.errores?" · mistakes "+r.errores:""))+" · "+r.segundos+" s"+(r.tipo==="fill"?" · answer: "+r.respuesta:""); });
+  return "Practice 1 AIB-C01\nScore: "+ok+" of "+SCORED+"\nTotal time: "+fmt(st.base)+"\n"+lines.join("\n");
+}
+function finish(){
+  if(!st.done){ stopClock(); st.done=true; st.fin=Date.now(); save(); }
+  document.getElementById("pb").style.width="100%";
+  const sc=scored(), ok=sc.filter(r=>r.correcto).length;
+  const byTopic={}; Object.values(st.res).forEach(r=>{ const b=byTopic[r.tema]||(byTopic[r.tema]={ok:0,n:0,s:0}); b.s+=r.segundos; if(r.correcto!==undefined){ b.n++; if(r.correcto) b.ok++; } });
+  const rows=T.map(t=>{ const b=byTopic[t.title]||{ok:0,n:0,s:0}; return '<tr><td>'+esc(t.title)+'</td><td>'+(b.n?b.ok+" of "+b.n:"—")+'</td><td>'+fmt(b.s*1000)+'</td></tr>'; }).join("");
+  app.innerHTML='<div class="card"><div class="kind">Results</div><div class="score">'+ok+' of '+SCORED+'</div><p class="muted">Total time: <b style="color:#e2e8f0">'+fmt(st.base)+'</b></p>'+
+   '<table><thead><tr><th>Topic</th><th>Correct exercises</th><th>Time</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<div class="actions"><button class="btn sec" id="rs">Repeat</button><button class="btn sec" id="sv">Save file</button><button class="btn" id="cp">Copy results</button></div><div id="msg" role="status"></div></div>';
+  const msg=t=>document.getElementById("msg").textContent=t;
+  document.getElementById("cp").onclick=async()=>{ try{ await navigator.clipboard.writeText(summaryText()); msg("Copied."); }catch(e){ prompt("Copy this text:",summaryText()); } };
+  document.getElementById("rs").onclick=()=>{ if(confirm("Start over? This result is deleted from this browser.")){ localStorage.removeItem(KEY); location.reload(); } };
+  document.getElementById("sv").onclick=async()=>{
+    const data=JSON.stringify({examen:"practica", fecha:new Date().toISOString(), puntaje:ok, total:SCORED, tiempo_total_seg:Math.round(st.base/1000), tiempo_total:fmt(st.base), pasos:st.res},null,2);
+    try{ if(window.showSaveFilePicker){ const h=await window.showSaveFilePicker({suggestedName:"answers-practice-1.json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]}); const w=await h.createWritable(); await w.write(data); await w.close(); }
+      else { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download="answers-practice-1.json"; a.click(); }
+      msg("File saved."); }catch(e){ if(e.name!=="AbortError") msg("Could not save: use Copy results."); }
+  };
+}
+document.getElementById("restart").onclick=()=>{ if(confirm("Restart from the beginning? Your progress and time are deleted.")){ clearInterval(tick); runFrom=null; localStorage.removeItem(KEY); location.reload(); } };
+window.addEventListener("beforeunload",()=>{});
+document.getElementById("timer").textContent=fmt(st.base);
+if(!st.started) intro(); else if(st.done) finish(); else { startClock(); show(); }
+</script>
+</body>
+</html>

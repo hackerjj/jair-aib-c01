@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff9900'/%3E%3Ctext x='32' y='41' font-size='22' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23111'%3EAIB%3C/text%3E%3C/svg%3E">
+<script src="auth.js"></script>
+<script src="sync.js?v=1.0.0"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock exam 1 · AIB-C01 · 40 questions</title>
+<style>
+  :root { --bg:#0f172a; --card:#111c33; --ink:#e2e8f0; --muted:#94a3b8; --accent:#ff9900; --ok:#22c55e; --bad:#ef4444; --line:#1e2a44; --flag:#eab308; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  .wrap { padding-top:44px !important; max-width:860px; margin:0 auto; padding:16px 16px 60px; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 0 14px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap; }
+  .ttl { font-weight:800; flex:1; }
+  .timer { font-variant-numeric:tabular-nums; font-weight:800; font-size:18px; padding:6px 12px; border-radius:8px; background:#1e2a44; }
+  .timer.low { background:#7f1d1d; }
+  .ico { display:inline-block; width:1em; height:1em; vertical-align:-0.125em; margin-right:5px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .kind { font-size:12px; color:var(--accent); font-weight:700; letter-spacing:.4px; }
+  h1 { font-size:24px; margin:0 0 8px; }
+  .stem { font-size:16px; margin:8px 0 14px; }
+  .note { font-size:13px; color:var(--accent); margin:-6px 0 12px; }
+  p.muted, li.muted { color:var(--muted); }
+  label.opt { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:9px; margin-bottom:8px; cursor:pointer; }
+  label.opt:hover { border-color:#334366; }
+  label.opt.sel { border-color:var(--accent); background:#1a2540; }
+  label.opt input { margin-top:4px; accent-color:var(--accent); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  select { background:#0d1629; color:var(--ink); border:1px solid #334366; border-radius:8px; padding:8px; font-size:14px; width:100%; }
+  .nav { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; align-items:center; }
+  .sp { flex:1; }
+  .btn { background:var(--accent); color:#111; border:0; border-radius:9px; padding:10px 16px; font-weight:800; font-size:14px; cursor:pointer; }
+  .btn.sec { background:#1e2a44; color:var(--ink); }
+  .btn.flag.on { background:var(--flag); color:#111; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .pal { display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:6px; margin-top:12px; }
+  .pal button { background:#0d1629; color:var(--muted); border:1px solid var(--line); border-radius:7px; padding:7px 0; cursor:pointer; font-weight:700; font-size:13px; }
+  .pal button.ans { background:#1a2540; color:var(--ink); border-color:#334366; }
+  .pal button.flg { border-color:var(--flag); color:var(--flag); }
+  .pal button.cur { outline:2px solid var(--accent); }
+  .legend { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  details { margin-top:16px; }
+  summary { cursor:pointer; color:var(--accent); font-weight:700; font-size:14px; }
+  #msg { color:var(--ok); font-size:13px; margin-top:8px; min-height:1em; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:12px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; }
+  th { background:#0d1629; color:var(--accent); }
+</style>
+</head>
+<body>
+<a href="index.html#material" style="position:fixed;top:10px;left:12px;z-index:50;background:#1e2a44;color:#e2e8f0;text-decoration:none;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;padding:7px 11px;border-radius:8px">Home</a>
+
+<div class="wrap">
+  <header>
+    <div class="ttl">Mock exam 1 · AIB-C01</div>
+    <div class="timer" id="timer" aria-label="Time left">80:00</div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const Q = [{"d": "D1","t": "mc","s": "A bank wants to flag unusual card transactions as they happen. It has years of historical transactions already labeled as fraud or not fraud. Which approach fits best?","o": ["A fixed rule list with hard-coded thresholds only","A generative AI assistant that writes fraud reports","A recommendation engine based on purchase history","A supervised machine learning model trained on the labeled history"]},{"d": "D1","t": "mc","s": "A marketing team needs product copy in a consistent brand voice and format. Prompt engineering alone has not been consistent enough, and the team has 10,000 approved examples. What is the most appropriate next step?","o": ["Use RAG, because the problem is missing knowledge","Train a new foundation model from scratch","Fine-tune a foundation model with the approved examples","Increase the model temperature"]},{"d": "D1","t": "multi","s": "Which TWO statements about foundation models are correct?","o": ["They remove the need for human oversight","They can hallucinate, producing fluent but incorrect output","They are trained on broad data and can be adapted to many tasks","They must be trained from scratch for every use case","A high temperature guarantees factual accuracy"],"n": 2},{"d": "D1","t": "mc","s": "A leader asks why the new assistant sometimes states wrong policy details with great confidence. What is the best explanation and mitigation?","o": ["It is lying on purpose; ban the tool","The temperature is too low; raise it","It is hallucinating; ground answers in approved documents with RAG and add human review for high-impact answers","The network is slow; add bandwidth"]},{"d": "D1","t": "mc","s": "Which task is the best fit for an AI agent instead of a single model call?","o": ["Researching a customer issue by calling several internal systems and then drafting a reply","Sorting a list alphabetically","Translating one sentence","Storing a document in a bucket"]},{"d": "D1","t": "mc","s": "A company wants to predict next quarter's customer churn, but customer data sits in five systems with inconsistent IDs. What should the strategist ask for first?","o": ["A bigger model","More GPUs","Data integration and preparation: matching IDs, data owners and quality rules","An immediate launch to all customers"]},{"d": "D1","t": "multi","s": "Which TWO workloads are examples of natural language processing?","o": ["Detecting defects in photos of products","Matching faces in security footage","Forecasting electricity demand from sensor readings","Summarizing support tickets","Sentiment analysis of customer reviews"],"n": 2},{"d": "D1","t": "mc","s": "A CEO asks how AI, machine learning and deep learning relate. Which answer is correct?","o": ["Machine learning is a subset of deep learning","AI is the broad goal; machine learning learns patterns from data; deep learning uses multi-layer neural networks","They are three names for the same thing","Deep learning is the broad field that contains AI"]},{"d": "D1","t": "mc","s": "Which guidance best helps an executive decide whether generative AI fits a task?","o": ["Use it only for writing code","Avoid it until regulation is final","Use it for creating or transforming unstructured content where some variation is acceptable; use rules for fixed logic","Use generative AI for every task"]},{"d": "D1","t": "mc","s": "Why do tokens matter when building a business case for a generative AI service priced by usage?","o": ["They decide who can log in","They drive both cost and limits, because pricing is per input and output tokens and context windows are limited","They set the physical location of the data","They only affect the user interface color"]},{"d": "D2","t": "mc","s": "Leadership has twelve AI ideas and a small team. Which prioritization approach is best?","o": ["Start all twelve in parallel","Score each idea by business value and feasibility, then start with quick wins that prove value","Start with the most technically impressive idea","Let the most senior person decide"]},{"d": "D2","t": "mc","s": "A company will launch an AI-assisted claims process. What must be done before launch so that value can be proven later?","o": ["Nothing; measure after launch","Wait for user complaints","Measure a baseline of the current process, such as cycle time, cost per claim and error rate","Ask the vendor for a success estimate"]},{"d": "D2","t": "multi","s": "Which TWO are tangible benefits of an AI project?","o": ["Additional revenue from better upselling","Lower handling cost per support ticket","Improved morale","Higher employee satisfaction","Better brand perception"],"n": 2},{"d": "D2","t": "mc","s": "Which formula calculates return on investment?","o": ["Cost / benefit","Benefit / revenue","(Cost - benefit) / benefit","(Benefit - cost) / cost"]},{"d": "D2","t": "mc","s": "A firm has strong in-house ML talent and proprietary data, and the capability will be a core differentiator. Which sourcing strategy fits?","o": ["Wait a year","Outsource everything to a vendor","Buy an off-the-shelf tool and share the data","Build, because it differentiates the business and the capability exists"]},{"d": "D2","t": "mc","s": "A mid-size company needs a standard meeting-summarization capability in six weeks and has no ML team. What is the best approach?","o": ["Buy or adopt a managed solution","Train a foundation model from scratch","Delay the project for a year","Hire ten ML engineers first"]},{"d": "D2","t": "mc","s": "Which metric is a leading indicator for the success of a new AI assistant?","o": ["Weekly active usage and adoption rate","Annual cost savings","Year-end profit","Annual customer churn"]},{"d": "D2","t": "mc","s": "A pilot's bill jumps because users paste very long documents into a model priced per token. Which action is the lowest-effort fix?","o": ["Shorten prompts and context, use a smaller model where quality allows, and set budgets and alerts","Switch to a larger model","Buy dedicated capacity for every request","Stop the pilot"]},{"d": "D2","t": "multi","s": "Which TWO AWS tools help estimate costs before building and then track real spending?","o": ["AWS Cost Explorer","AWS Artifact","Amazon Polly","Amazon Rekognition","AWS Pricing Calculator"],"n": 2},{"d": "D2","t": "mc","s": "What is the main purpose of a pilot?","o": ["Impress the board with a demo","Replace the production system immediately","Collect software licenses","Prove feasibility and business value at small scale against clear success criteria before scaling"]},{"d": "D2","t": "mc","s": "A business case for a customer-service assistant leaves out data preparation, monitoring and staff training costs. What is the problem?","o": ["The model is too small","Total cost of ownership is understated","Nothing; those costs are not real","The benefits are overstated by definition"]},{"d": "D3","t": "mc","s": "A hiring model rejects more women than men with equal qualifications. Which responsible AI concern is most directly affected?","o": ["Fairness and bias","Elasticity","Durability","Throughput"]},{"d": "D3","t": "mc","s": "A lender must tell applicants why a credit request was declined. Which responsible AI dimension does this require?","o": ["Explainability","Scalability","Availability","Cost optimization"]},{"d": "D3","t": "multi","s": "Which TWO use cases should be classified as high risk and receive stronger controls?","o": ["Summarizing a public blog post","Spell-checking internal memos","Credit eligibility decisions","Generating titles for internal meetings","Resume screening and hiring decisions"],"n": 2},{"d": "D3","t": "mc","s": "Who should own AI governance in an organization?","o": ["The software vendor","The legal team alone","A cross-functional committee of business, legal, compliance, security and technology with clear owners","The IT department alone"]},{"d": "D3","t": "mc","s": "In the AWS shared responsibility model for an application built on Amazon Bedrock, who is responsible for data classification, access policies and how outputs are used?","o": ["Nobody","AWS and the customer equally for physical hardware","AWS alone","The customer"]},{"d": "D3","t": "mc","s": "Which control helps reduce harmful or off-topic outputs in a generative AI application on AWS?","o": ["AWS Config rules","AWS CloudTrail logs","AWS Direct Connect","Guardrails for Amazon Bedrock with content filters, denied topics and sensitive-information filters"]},{"d": "D3","t": "mc","s": "A chatbot should clearly tell users they are talking to an AI and explain its limits. Which principle is this?","o": ["Transparency","Elasticity","Latency","Idempotency"]},{"d": "D3","t": "mc","s": "A model approved last year now performs worse for one customer segment because data changed. Which practice would have detected it?","o": ["A single test before launch","Continuous monitoring for drift and bias with defined thresholds and an owner","Ignoring complaints until audit","Retraining once a year without checks"]},{"d": "D3","t": "multi","s": "Which TWO actions are part of governance by design?","o": ["Document intended use, risks and limits, for example in model cards","Let vendors self-certify with no review","Add governance only after an incident","Remove logging to protect privacy","Define roles and approval gates before development starts"],"n": 2},{"d": "D3","t": "mc","s": "Which statement best describes risk-based AI regulation?","o": ["It applies only to open-source models","The same rules apply to every system","There are no obligations for any system","Obligations grow with the risk level, with stricter controls for high-risk uses"]},{"d": "D4","t": "mc","s": "A company has many AI pilots but none in production, and teams are tired. What is the best action?","o": ["Choose fewer use cases with an executive sponsor, success criteria, a path to production and funding to scale","Start more pilots","Cancel all AI work","Wait for new technology"]},{"d": "D4","t": "mc","s": "Which structure helps scale shared practices, reusable assets and standards across business units?","o": ["An AI center of excellence","Facilities management","Procurement","The help desk"]},{"d": "D4","t": "mc","s": "Employees fear AI will replace their jobs. What is the best leadership response?","o": ["Say nothing until launch","Mandate usage with no explanation","Announce layoffs early","Communicate openly about plans and roles, involve employees and invest in reskilling"]},{"d": "D4","t": "multi","s": "Which TWO activities build AI literacy across the organization?","o": ["Blocking all access to AI tools","Role-based training and workshops","Only hiring outside experts","Hackathons and hands-on proofs of concept","Keeping the AI roadmap secret"],"n": 2},{"d": "D4","t": "mc","s": "Which AWS Cloud Adoption Framework perspective covers culture, skills and organizational change?","o": ["Platform","People","Security","Operations"]},{"d": "D4","t": "mc","s": "A company is running small pilots to explore where AI creates value. Which stage of AI adoption is this?","o": ["Retire","Launch","Scale","Experiment"]},{"d": "D4","t": "mc","s": "What is the main role of an executive sponsor in an AI program?","o": ["Test the models","Write the production code","Write the prompts","Remove blockers, secure funding and visibly champion the work"]},{"d": "D4","t": "mc","s": "A pilot succeeded in one branch. What is the best way to scale to twenty branches?","o": ["Cancel the program","Let each branch build its own solution","Roll out in waves with early wins, metrics, feedback loops and support","Launch in all branches on the same day"]},{"d": "D4","t": "mc","s": "Which practice keeps value flowing after launch?","o": ["Treat launch day as the end of the project","Remove the project team immediately","Assign ownership, monitor results, collect feedback and keep an improvement roadmap","Stop measuring after the first month"]}];
+const LIMIT = 80*60*1000;
+const KEY = "jaib-simulacro1";
+const L = "ABCDE";
+let st = JSON.parse(localStorage.getItem(KEY) || "null") || {started:false, done:false, idx:0, base:0, a:{}, f:{}, sec:{}, perm:{}};
+let runFrom=null, qFrom=null, tick=null;
+
+// Orden aleatorio fijo por examen para los elementos de ordenar y emparejar
+Q.forEach((q,i)=>{ if((q.t==="order"||q.t==="match") && !st.perm[i]){ const n=(q.steps||q.pairs).length; st.perm[i]=shuffle([...Array(n).keys()]); } });
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function elapsed(){ return st.base + (runFrom ? Date.now()-runFrom : 0); }
+function fmt(ms){ const s=Math.max(0,Math.round(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function addQTime(){ if(qFrom!==null){ const k=st.idx+1; st.sec[k]=(st.sec[k]||0)+Math.round((elapsed()-qFrom)/1000); qFrom=elapsed(); } }
+function updTimer(){ const left=LIMIT-elapsed(); const t=document.getElementById("timer"); t.textContent=fmt(left); t.classList.toggle("low", left<10*60*1000); if(left<=0 && !st.done){ finishExam(true); } }
+function startClock(){ runFrom=Date.now(); qFrom=elapsed(); tick=setInterval(updTimer,500); updTimer(); }
+function stopClock(){ addQTime(); st.base=elapsed(); runFrom=null; qFrom=null; clearInterval(tick); save(); }
+window.addEventListener("beforeunload", ()=>{ if(runFrom){ addQTime(); st.base=elapsed(); save(); } });
+const app=document.getElementById("app");
+
+function answered(i){
+  const q=Q[i], v=st.a[i+1]||"";
+  if(q.t==="mc") return v.length===1;
+  if(q.t==="multi") return v.length===q.n;
+  const n=(q.steps||q.pairs).length; return v.split("-").filter(x=>x).length===n && !v.split("-").includes("0");
+}
+function nAnswered(){ return Q.filter((q,i)=>answered(i)).length; }
+
+function intro(){
+  app.innerHTML='<div class="card"><div class="kind">Step 4 · Mock exam 1</div><h1>40 questions · 80 minutes</h1>'+
+  '<ul><li class="muted">This is your first full practice exam. Questions are scenario-based, like the real AIB-C01 exam, and cover the four domains with the official weights.</li>'+
+  '<li class="muted">Think like a business strategist: the best answer is the decision a business leader would make, not the one an engineer would implement. Read what the question asks (first step, MOST effective, LEAST effort).</li>'+
+  '<li class="muted">Some questions ask you to choose TWO answers. You will not see answers until you finish. You can flag questions and move freely between them.</li>'+
+  '<li class="muted">The timer counts down from 80:00 when you click Start (about 2 minutes per question). When it reaches zero the exam closes by itself.</li>'+
+  '<li class="muted">Rule: do not submit before you have used at least 60 minutes. Re-read every question and double-check the multiple-answer ones.</li></ul>'+
+  '<div class="nav"><span class="sp"></span><button class="btn" id="go">Start</button></div></div>';
+  document.getElementById("go").onclick=()=>{ st.started=true; save(); startClock(); show(); };
+}
+
+function show(){
+  const i=st.idx, q=Q[i], n=i+1, v=st.a[n]||"";
+  let h='<div class="card"><div class="kind">Question '+n+' of '+Q.length+'</div><p class="stem" id="stem">'+esc(q.s)+'</p>';
+  if(q.t==="multi") h+='<p class="note">Multiple answer: choose '+q.n+'.</p>';
+  if(q.t==="mc"||q.t==="multi"){
+    h+='<div role="group" aria-labelledby="stem">';
+    q.o.forEach((o,j)=>{ const on=v.includes(L[j]); h+='<label class="opt'+(on?" sel":"")+'"><input type="'+(q.t==="mc"?"radio":"checkbox")+'" name="r" value="'+L[j]+'"'+(on?" checked":"")+'><span><b>'+L[j]+')</b> '+esc(o)+'</span></label>'; });
+    h+='</div>';
+  } else if(q.t==="order"){
+    h+='<p class="note">Asigna a cada paso su posición (1 = primero).</p>';
+    const cur=v?v.split("-"):[]; const items=q.steps, perm=st.perm[i];
+    perm.forEach(k=>{ const sel=cur[k]||"0"; h+='<div class="row"><div>'+esc(items[k])+'</div><select data-k="'+k+'" aria-label="Posición de: '+esc(items[k])+'"><option value="0">Elige posición</option>'+items.map((x,p)=>'<option value="'+(p+1)+'"'+(String(p+1)===sel?" selected":"")+'>'+(p+1)+'</option>').join("")+'</select></div>'; });
+  } else {
+    h+='<p class="note">Elige el servicio que corresponde a cada necesidad. Cada servicio se usa una vez.</p>';
+    const cur=v?v.split("-"):[]; const perm=st.perm[i];
+    q.pairs.forEach((p,k)=>{ const sel=cur[k]||"0"; h+='<div class="row"><div>'+esc(p[0])+'</div><select data-k="'+k+'" aria-label="Servicio para: '+esc(p[0])+'"><option value="0">Elige un servicio</option>'+perm.map(r=>'<option value="'+(r+1)+'"'+(String(r+1)===sel?" selected":"")+'>'+esc(q.pairs[r][1])+'</option>').join("")+'</select></div>'; });
+  }
+  h+='<div class="nav"><button class="btn sec" id="prev"'+(i===0?" disabled":"")+'>Previous</button><button class="btn sec flag'+(st.f[n]?" on":"")+'" id="flag" aria-pressed="'+(st.f[n]?"true":"false")+'">'+(st.f[n]?"Flagged for review":"Flag for review")+'</button><span class="sp"></span>'+
+     (i<Q.length-1?'<button class="btn" id="next">Next</button>':'<button class="btn" id="end">Finish exam</button>')+'</div>';
+  h+='<details'+(st.openPal?" open":"")+'><summary>View all questions ('+nAnswered()+' of '+Q.length+' answered)</summary><div class="pal" id="pal"></div><p class="legend">Answered = light background. Flagged = yellow border. <span class="sp"></span></p><div class="nav"><span class="sp"></span><button class="btn sec" id="end2">Finish exam</button></div></details></div>';
+  app.innerHTML=h;
+
+  if(q.t==="mc"||q.t==="multi"){
+    app.querySelectorAll('input[name="r"]').forEach(inp=>inp.addEventListener("change",()=>{
+      let val=[...app.querySelectorAll('input[name="r"]:checked')].map(x=>x.value).join("");
+      if(q.t==="multi" && val.length>q.n){ inp.checked=false; val=val.replace(inp.value,""); }
+      st.a[n]=val; save();
+      app.querySelectorAll("label.opt").forEach(lb=>lb.classList.toggle("sel", lb.querySelector("input").checked)); drawPal();
+    }));
+  } else {
+    app.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
+      const len=(q.steps||q.pairs).length; const cur=(st.a[n]||Array(len).fill("0").join("-")).split("-");
+      cur[+s.dataset.k]=s.value; st.a[n]=cur.join("-"); save(); drawPal();
+    }));
+  }
+  const go=k=>{ addQTime(); st.idx=k; save(); show(); window.scrollTo(0,0); };
+  document.getElementById("prev").onclick=()=>go(i-1);
+  if(document.getElementById("next")) document.getElementById("next").onclick=()=>go(i+1);
+  document.getElementById("flag").onclick=()=>{ st.f[n]=!st.f[n]; save(); show(); };
+  const ask=()=>{ const miss=Q.length-nAnswered(); const fl=Object.values(st.f).filter(Boolean).length;
+    if(confirm("Finish the exam?"+(miss?"\nYou have "+miss+" unanswered question(s).":"")+(fl?"\nYou have "+fl+" question(s) flagged for review.":""))) finishExam(false); };
+  if(document.getElementById("end")) document.getElementById("end").onclick=ask;
+  document.getElementById("end2").onclick=ask;
+  app.querySelector("details").addEventListener("toggle",e=>{ st.openPal=e.target.open; save(); });
+  drawPal();
+  function drawPal(){
+    const pal=document.getElementById("pal"); pal.innerHTML="";
+    Q.forEach((qq,k)=>{ const b=document.createElement("button"); b.textContent=k+1; b.type="button";
+      if(answered(k)) b.classList.add("ans"); if(st.f[k+1]) b.classList.add("flg"); if(k===i) b.classList.add("cur");
+      b.setAttribute("aria-label","Question "+(k+1)+(answered(k)?", answered":", unanswered")+(st.f[k+1]?", flagged":""));
+      b.onclick=()=>go(k); pal.appendChild(b); });
+    app.querySelector("summary").textContent="View all questions ("+nAnswered()+" of "+Q.length+" answered)";
+  }
+}
+
+function resultText(){
+  return "Mock exam 1 AIB-C01\nTime used: "+fmt(st.base)+" of 80:00\nAnswered: "+nAnswered()+" of "+Q.length+"\n"+
+    Q.map((q,i)=>{ const n=i+1; return n+": "+(st.a[n]||"-")+" · "+(st.sec[n]||0)+" s"+(st.f[n]?" · flagged":""); }).join("\n");
+}
+function finishExam(auto){
+  if(!st.done){ stopClock(); st.done=true; st.fin=Date.now(); st.auto=!!auto; save(); }
+  const fl=Object.keys(st.f).filter(k=>st.f[k]).length;
+  const dom={D1:[0,0],D2:[0,0],D3:[0,0],D4:[0,0]};
+  Q.forEach((q,i)=>{ dom[q.d][0]++; dom[q.d][1]+=(st.sec[i+1]||0); });
+  app.innerHTML='<div class="card"><div class="kind">Exam finished'+(st.auto?" · time is up":"")+'</div><h1>Done</h1>'+
+   '<p class="muted">Time used: <b style="color:#e2e8f0">'+fmt(st.base)+'</b> of 80:00 · Answered: <b style="color:#e2e8f0">'+nAnswered()+' of '+Q.length+'</b> · Flagged: '+fl+'</p>'+
+   '<table><thead><tr><th>Domain</th><th>Questions</th><th>Total time</th></tr></thead><tbody>'+
+   Object.keys(dom).map(k=>'<tr><td>'+k+'</td><td>'+dom[k][0]+'</td><td>'+fmt(dom[k][1]*1000)+'</td></tr>').join("")+'</tbody></table>'+
+   '<p class="muted">It is already graded. Review your answers, then go back to Home to see your charts.</p><div class="nav"><a class="btn" href="simulacro-revision.html" style="text-decoration:none">See my score and answers</a></div>'+
+   '<div class="nav"><span class="sp"></span><button class="btn sec" id="sv">Save file</button><button class="btn" id="cp">Copy results</button></div><div id="msg" role="status"></div></div>';
+  document.getElementById("timer").textContent="End";
+  const msg=t=>document.getElementById("msg").textContent=t;
+  document.getElementById("cp").onclick=async()=>{ try{ await navigator.clipboard.writeText(resultText()); msg("Copied."); }catch(e){ prompt("Copy this text:",resultText()); } };
+  document.getElementById("sv").onclick=async()=>{
+    const data=JSON.stringify({examen:"simulacro1", fecha:new Date().toISOString(), tiempo_usado_seg:Math.round(st.base/1000), tiempo_usado:fmt(st.base), se_acabo_el_tiempo:!!st.auto, respuestas:st.a, segundos_por_pregunta:st.sec, marcadas:st.f},null,2);
+    try{ if(window.showSaveFilePicker){ const h=await window.showSaveFilePicker({suggestedName:"answers-mock-exam-1.json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]}); const w=await h.createWritable(); await w.write(data); await w.close(); }
+      else { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download="answers-mock-exam-1.json"; a.click(); }
+      msg("File saved."); }catch(e){ if(e.name!=="AbortError") msg("Could not save: use Copy results."); }
+  };
+}
+
+save();
+if(!st.started) intro();
+else if(st.done) finishExam(st.auto);
+else { startClock(); show(); }
+</script>
+</body>
+</html>

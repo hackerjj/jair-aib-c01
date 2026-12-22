@@ -7,6 +7,12 @@ La misma lista se abre al dar clic en el texto "vX.Y.Z — build AAAA-MM-DD" al 
 - Sitio: https://hackerjj.github.io/jair-aib-c01/ (repo hackerjj/jair-aib-c01)
 - Backend de resultados: trento-social-backend en Render, usuario `jairaib`
 
+## v1.2.0 — 22 dic 2026 · 02:14
+### Agregado
+- Guía 2 (8 temas), Práctica 1 con tus errores (22 ejercicios) y Simulacro 1 (40 preguntas, 80 minutos), todo en inglés.
+- Ejercicios de ordenar pasos y de opción múltiple (incluye elegir DOS) en las guías.
+- El tablero incluye Guía 2, práctica y simulacro, con gráficas por dominio y errores del simulacro.
+
 ## v1.1.0 — 21 dic 2026 · 12:56
 ### Agregado
 - Inicio con pestañas y gráficas (Mi progreso, Mis exámenes, Mis errores, Material), como en AIF-C01.
