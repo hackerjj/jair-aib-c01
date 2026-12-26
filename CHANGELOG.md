@@ -7,6 +7,10 @@ La misma lista se abre al dar clic en el texto "vX.Y.Z — build AAAA-MM-DD" al 
 - Sitio: https://hackerjj.github.io/jair-aib-c01/ (repo hackerjj/jair-aib-c01)
 - Backend de resultados: trento-social-backend en Render, usuario `jairaib`
 
+## v1.2.1 — 26 dic 2026 · 03:21
+### Agregado
+- Botón Recuperar mi avance del servidor (Material) y recuperación automática al entrar en un navegador sin avance.
+
 ## v1.2.0 — 22 dic 2026 · 02:14
 ### Agregado
 - Guía 2 (8 temas), Práctica 1 con tus errores (22 ejercicios) y Simulacro 1 (40 preguntas, 80 minutos), todo en inglés.
